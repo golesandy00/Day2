@@ -1,0 +1,328 @@
+1.To implement arithmetic calculator using RMI concept. Server will provide calculator functions and client send requests to server for specific functions of calculator.
+Code :
+
+Calculator Interface
+package calc;
+
+import java.rmi.Remote;
+import java.rmi.RemoteException; 
+
+public interface Calculator extends Remote {
+	double add(double a, double b) throws RemoteException; 
+	double subtract(double a, double b) throws RemoteException; 
+	double multiply(double a, double b) throws RemoteException; 
+	double divide(double a, double b) throws RemoteException; 
+
+}
+
+CalculatorImp.java
+package calc;
+import java.rmi.RemoteException; 
+import java.rmi.server.UnicastRemoteObject; 
+
+public class CalculatorImp extends UnicastRemoteObject implements Calculator {
+	
+	protected CalculatorImp() throws RemoteException { 
+		super(); 
+	} 
+	
+	public double add(double a,double b) throws RemoteException{ 
+		return a+b; 
+	} 
+	public double subtract(double a,double b) throws RemoteException{ 
+		return a-b; 
+	} 
+	public double multiply(double a,double b) throws RemoteException{   
+		return a*b;  
+	}  
+	public double divide(double a,double b) throws RemoteException{   
+		if (b==0) throw new ArithmeticException("Divide by zero");   
+		return a/b;  
+	} 
+	
+
+}
+
+CalculatorServer.java
+package calc;
+import java.rmi.registry.LocateRegistry; 
+import java.rmi.registry.Registry; 
+public class CalculatorServer {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		try {    
+			Calculator calculator =  new CalculatorImp();    
+			Registry registry = LocateRegistry.createRegistry(1099);    
+			registry.rebind("CalculatorService", calculator);    
+			System.out.println("Calculator RMI Server is running...");       
+			}
+		catch (Exception e) {   
+			e.printStackTrace();   
+		} 
+	}
+
+}
+
+CalculatorClient.java
+
+package calc;
+import java.rmi.registry.LocateRegistry; 
+import java.rmi.registry.Registry; 
+import java.util.Scanner; 
+public class CalculatorClient {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		try {    
+			Registry registry = LocateRegistry.getRegistry("localhost",1099);    
+			Calculator calculator = (Calculator) registry.lookup("CalculatorService");    
+			Scanner sc = new Scanner(System.in);    
+			System.out.println("Enter First Number: ");    
+			double a = sc.nextDouble();    
+			System.out.println("Enter Second Number: ");    
+			double b = sc.nextDouble();        
+			System.out.println("Choose Operation: (+, -, *, /): ");    
+			char op = sc.next().charAt(0);        
+			double result = 0;    
+			switch (op) {    
+			case '+': 
+				result = calculator.add(a, b);
+				break;    
+			case '-': 
+				result = calculator.subtract(a, b);
+				break;    
+			case '*': 
+				result = calculator.multiply(a, b);
+				break;    
+			case '/': 
+				result = calculator.divide(a, b);
+				break;            
+			}  
+			System.out.println("Result is: "+result);
+		}   
+		catch (Exception e) {    
+			e.printStackTrace();   
+		} 
+	}
+
+}
+
+
+ 
+
+ 
+
+ 
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2. Retrieve day, time and date function from server to client. This program should display server day, date and time. (Use Concept of RMI) 
+Code :
+
+DateTime Interface
+package dateTime;
+import java.rmi.Remote; 
+import java.rmi.RemoteException; 
+
+public interface DateTime extends Remote{
+	String getDateTime() throws RemoteException; 
+	String getDay() throws RemoteException;
+
+}
+
+DateTimeImp.java
+package dateTime;
+import java.rmi.RemoteException; 
+import java.rmi.server.UnicastRemoteObject; 
+import java.time.DayOfWeek; 
+import java.time.LocalDateTime; 
+import java.time.format.DateTimeFormatter; 
+import java.util.Formatter; 
+public class DateTimeImp extends UnicastRemoteObject implements DateTime{ 
+	protected DateTimeImp() throws RemoteException 
+	{ 
+		super();  
+	} 
+	public String getDateTime() throws RemoteException{ 
+		LocalDateTime dateTime = LocalDateTime.now(); 
+		DateTimeFormatter formatter =  DateTimeFormatter.ofPattern("dd-MMyyyy HH:mm:ss"); 
+		return dateTime.format(formatter); 
+	}    
+	public String getDay() throws RemoteException{   
+		LocalDateTime dateTime = LocalDateTime.now();    
+		DayOfWeek dy = LocalDateTime.now().getDayOfWeek();    
+		return dy.toString();  
+	} 
+}
+
+DateTimeServer.java
+package dateTime;
+import java.rmi.registry.LocateRegistry; 
+import java.rmi.registry.Registry; 
+import java.time.DayOfWeek; 
+
+public class DateTimeServer {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		try {    
+			DateTime dateTime =  new DateTimeImp();        
+			Registry registry = LocateRegistry.createRegistry(1099);    
+			registry.rebind("DateTimeService", dateTime);    
+			System.out.println("Date Time RMI Server is running...");       
+		}
+		catch (Exception e) {       
+			e.printStackTrace();   
+		} 
+	}
+}
+
+DateTimeClient.java
+package dateTime;
+import java.rmi.registry.LocateRegistry; 
+import java.rmi.registry.Registry; 
+
+public class DateTimeClient {
+
+	public static void main(String[] args) {
+		try { 
+			Registry registry = LocateRegistry.getRegistry("localhost",1099); 
+			DateTime dateTime = (DateTime) registry.lookup("DateTimeService"); 
+			System.out.println("Current Date And Time is: "+dateTime.getDateTime()); 
+			System.out.println("Todays day is - "+dateTime.getDay()); 
+		}
+		catch (Exception e) {
+			e.printStackTrace(); 
+		} 
+	}
+}
+
+ 
+
+ 
+
+
+
+
+
+3. Equation solver. The client should provide an equation to the server through an interface. The server will solve the expression given by the client. (a-b)2 = a2 –2ab + b2; If a = 5 and b = 2 then return value = 52 – 2*5*2 + 22 = 9.
+Code :
+EquationSolver Interface
+package equationSolver;
+
+import java.rmi.Remote; 
+import java.rmi.RemoteException;  
+public interface EquationSolver extends Remote {      
+	double solve(double a, double b) throws RemoteException;  
+} 
+
+
+EquationSolverImp.java
+package equationSolver;
+
+import java.rmi.RemoteException; 
+import java.rmi.server.UnicastRemoteObject;  
+public class EquationSolverImp extends UnicastRemoteObject implements EquationSolver {      
+	protected EquationSolverImp() throws RemoteException {         
+		super();     
+	}      
+	public double solve(double a, double b) throws RemoteException {          
+		return (a * a) - (2 * a * b) + (b * b); 
+	}
+}
+
+EquationSolverServer.java
+package equationSolver;
+
+import java.rmi.registry.LocateRegistry; 
+import java.rmi.registry.Registry;  
+public class EquationSolverServer {      
+	public static void main(String[] args) {          
+		try {              
+			EquationSolver solver = new EquationSolverImp();              
+			Registry registry = LocateRegistry.createRegistry(1099);              
+			registry.rebind("EquationSolverService", solver);              
+			System.out.println("Equation Solver RMI Server is running...");          
+		} 
+		catch (Exception e) {              
+			e.printStackTrace();          
+		} 
+	}
+}
+
+EquationSolverClient.java
+package equationSolver;
+
+import java.rmi.registry.LocateRegistry; 
+import java.rmi.registry.Registry; 
+import java.util.Scanner;  
+public class EquationSolverClient {      
+	public static void main(String[] args) {          
+		try {              
+			Registry registry = LocateRegistry.getRegistry("localhost", 1099);              
+			EquationSolver solver =(EquationSolver) registry.lookup("EquationSolverService");
+			Scanner sc = new Scanner(System.in);              
+			System.out.println("Enter value of a: ");             
+			double a = sc.nextDouble();              
+			System.out.println("Enter value of b: ");             
+			double b = sc.nextDouble();              
+			double result = solver.solve(a, b);              
+			System.out.println("Equation: (a-b)^2 = a^2 - 2ab + b^2");              
+			System.out.println("Result = " + result);          
+		} 
+		catch (Exception e) {              
+			e.printStackTrace(); 
+		}
+	}
+}
+
+

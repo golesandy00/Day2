@@ -1,0 +1,345 @@
+a) Using MySQL create Library database. Create table Book (Book_id, Book_name, Book_author) and retrieve the Book information from Library database using Remote Object Communication concept. 
+
+ 
+Code :
+
+LibraryInterface Interface
+package dbROC;
+
+import java.rmi.Remote; 
+import java.rmi.RemoteException; 
+import java.util.List; 
+public interface LibraryInterface extends Remote{ 
+	List<String> getAllBooks() throws RemoteException; 
+	String getBookById(int id) throws RemoteException; 
+} 
+
+LibraryImpl.java
+package dbROC;
+import java.sql.Statement; 
+import java.rmi.RemoteException; 
+import java.rmi.server.UnicastRemoteObject; 
+import java.sql.Connection; 
+import java.sql.DriverManager; 
+import java.sql.PreparedStatement; 
+import java.sql.ResultSet; 
+import java.sql.SQLException; 
+import java.util.ArrayList; 
+import java.util.List; 
+
+public class LibraryImpl extends UnicastRemoteObject implements LibraryInterface{ 
+	 Connection conn; 
+	  
+	 protected LibraryImpl() throws RemoteException { 
+	  super(); 
+	  // TODO Auto-generated constructor stub 
+	  try { 
+	    
+	   conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/library_db", 
+	"root",""); 
+	    
+	  } catch (Exception e) { 
+	   // TODO: handle exception 
+	   e.printStackTrace(); 
+	  } 
+	 } 
+	  
+	 @Override 
+	 public List<String> getAllBooks() throws RemoteException{ 
+	  List<String> books = new ArrayList<String>(); 
+	  try { 
+	   Statement stmt = conn.createStatement(); 
+	   ResultSet rs = stmt.executeQuery("SELECT * FROM book"); 
+	    
+	   while(rs.next()) 
+	   { 
+	    books.add(rs.getInt(1)+" - "+rs.getString(2)+" by "+rs.getString(3)); 
+	   } 
+	  }catch (SQLException e) { 
+	   // TODO: handle exception 
+	   e.printStackTrace(); 
+	  } 
+	   
+	  return books; 
+	 } 
+	 @Override 
+	 public String getBookById(int id) throws RemoteException { 
+	  try { 
+	  PreparedStatement ps = conn.prepareStatement("SELECT * FROM book WHERE Book_Id = ?"); 
+	  ps.setInt(1, id); 
+	  ResultSet rs = ps.executeQuery(); 
+	  if(rs.next()) { 
+		  return rs.getInt(1)+" - "+rs.getString(2)+" by "+rs.getString(3); 
+	  } 
+	  }catch (SQLException e) { 
+	   // TODO: handle exception 
+	   e.printStackTrace(); 
+	  } 
+	  return "Books is Not Found"; 
+	 }
+}
+	 
+LibraryServer.java
+package dbROC;
+
+import java.rmi.registry.LocateRegistry; 
+import java.rmi.registry.Registry; 
+public class LibraryServer { 
+ public static void main(String[] args) { 
+  // TODO Auto-generated method stub 
+  try { 
+    
+   LibraryImpl obj = new LibraryImpl(); 
+   Registry reg = LocateRegistry.createRegistry(1090); 
+   reg.rebind("LibraryService", obj); 
+   System.out.println("Library RMI Server is running....."); 
+    
+  } catch (Exception e) { 
+   // TODO: handle exception 
+   e.printStackTrace(); 
+  } 
+ } 
+
+}
+
+LibraryClient.java
+package dbROC;
+
+import java.rmi.registry.LocateRegistry; 
+import java.rmi.registry.Registry; 
+import java.util.List; 
+import java.util.Scanner; 
+public class LibraryClient { 
+	public static void main(String[] args) { 
+		try { 
+		   Registry reg = LocateRegistry.getRegistry("localhost", 1090); 
+		   LibraryInterface lib = (LibraryInterface)reg.lookup("LibraryService"); 
+		   Scanner sc = new Scanner(System.in); 
+		   System.out.println("1. Get All books"); 
+		   System.out.println("2. Get book by id"); 
+		   System.out.println("Enter choice:"); 
+		    
+		   int choice = sc.nextInt(); 
+		   if(choice == 1) 
+		   { 
+		    List<String> books = lib.getAllBooks(); 
+		     
+		    for(String b : books) 
+		    { 
+		     System.out.println(b); 
+		    } 
+		   } 
+		   else if(choice ==2) 
+		   { 
+		    System.out.println("Enter book id: "); 
+		    int id = sc.nextInt(); 
+		    System.out.println(lib.getBookById(id)); 
+		   } 
+		  } 
+		  catch (Exception e) { 
+		   e.printStackTrace(); 
+		  } 
+		 } 
+ }
+
+ 
+
+ 
+
+ 
+
+ 
+
+
+
+
+
+
+
+
+
+b) Using MySQL create Electric_Bill database. Create table Bill (consumer_name, bill_due_date, bill_amount) and retrieve the bill information from the Electric_Bill database using Remote Object Communication concept.
+ 
+Code :
+ElectricityInterface Interface
+package ebROC;
+
+import java.rmi.Remote; 
+import java.rmi.RemoteException; 
+import java.util.List; 
+public interface ElectricityInterface extends Remote { 
+	List<String> getAllBills() throws RemoteException; 
+	String getBillByName(String name) throws RemoteException; 
+}
+
+ElectricityImpl.java
+package ebROC;
+import java.rmi.RemoteException; 
+import java.rmi.server.UnicastRemoteObject; 
+import java.sql.Connection; 
+import java.sql.DriverManager; 
+import java.sql.PreparedStatement; 
+import java.sql.ResultSet; 
+import java.sql.SQLException; 
+import java.sql.Statement; 
+import java.util.ArrayList; 
+import java.util.List;
+public class ElectricityImpl extends UnicastRemoteObject implements ElectricityInterface {
+	  Connection conn; 
+	  
+	    protected ElectricityImpl() throws RemoteException { 
+	        super(); 
+	 
+	        try { 
+	            conn = DriverManager.getConnection( 
+	                "jdbc:mysql://localhost:3306/electric_bill", 
+	                "root", 
+	                "" 
+	            ); 
+	        } catch (Exception e) { 
+	            e.printStackTrace(); 
+	        } 
+	    } 
+	 
+	    @Override 
+	    public List<String> getAllBills() throws RemoteException { 
+	 
+	        List<String> bills = new ArrayList<String>(); 
+	 
+	        try { 
+	            Statement stmt = conn.createStatement(); 
+	 
+	            ResultSet rs = stmt.executeQuery( 
+	                "SELECT * FROM bill" 
+	            ); 
+	 
+	            while (rs.next()) { 
+	                bills.add( 
+	                    rs.getString(1) + " - " + 
+	                    rs.getDate(2) + " - " + 
+	                    rs.getInt(3) 
+	                ); 
+	            } 
+	 
+	        } catch (SQLException e) { 
+	            e.printStackTrace(); 
+	        } 
+	 
+	        return bills; 
+	    } 
+	 
+	    @Override 
+	    public String getBillByName(String name) throws RemoteException { 
+	 
+	        try { 
+	 
+	            PreparedStatement ps = conn.prepareStatement( 
+	            		 "SELECT * FROM bill WHERE consumer_name = ?" 
+	                    ); 
+	         
+	                    ps.setString(1, name); 
+	         
+	                    ResultSet rs = ps.executeQuery(); 
+	         
+	                    if (rs.next()) { 
+	         
+	                        return rs.getString(1) + " - " + 
+	                               rs.getDate(2) + " - " + 
+	                               rs.getInt(3); 
+	                    } 
+	         
+	                } catch (SQLException e) { 
+	                    e.printStackTrace(); 
+	                } 
+	         
+	                return "Bill is not Found";
+	    }
+}
+
+ElectricityServer.java
+package ebROC;
+
+import java.rmi.registry.LocateRegistry; 
+import java.rmi.registry.Registry; 
+ 
+public class ElectricityServer { 
+ 
+    public static void main(String[] args) { 
+ 
+        try { 
+ 
+            ElectricityImpl obj = new ElectricityImpl(); 
+ 
+            Registry reg = LocateRegistry.createRegistry(1040); 
+ 
+            reg.rebind("BillService", obj); 
+ 
+            System.out.println( 
+                "Electricity Bill RMI Server is running....." 
+            ); 
+ 
+        } catch (Exception e) { 
+            e.printStackTrace(); 
+        } 
+    }
+}
+
+ElectricityClient.java
+package ebROC;
+
+import java.rmi.registry.LocateRegistry; 
+import java.rmi.registry.Registry; 
+import java.util.List; 
+import java.util.Scanner; 
+ 
+public class ElectricityClient { 
+ 
+    public static void main(String[] args) { 
+ 
+        try { 
+ 
+            Registry reg = LocateRegistry.getRegistry( 
+                "localhost", 
+                1040 
+            ); 
+ 
+            ElectricityInterface bill = 
+                (ElectricityInterface) reg.lookup("BillService"); 
+ 
+            Scanner sc = new Scanner(System.in); 
+ 
+            System.out.println("1. Get All Bills"); 
+            System.out.println("2. Get Bill by name"); 
+ 
+            System.out.print("Enter Choice: "); 
+ 
+            int choice = sc.nextInt(); 
+ 
+            if (choice == 1) { 
+ 
+                List<String> bills = bill.getAllBills(); 
+ 
+                for (String b : bills) { 
+                    System.out.println(b); 
+                } 
+ 
+            } else if (choice == 2) { 
+ 
+                sc.nextLine(); 
+ 
+                System.out.print("Enter Consumer Name: "); 
+ 
+                String name = sc.nextLine();
+                System.out.println( 
+                        bill.getBillByName(name) 
+                    ); 
+                } 
+     
+                sc.close(); 
+     
+            } catch (Exception e) { 
+                e.printStackTrace(); 
+            }
+    }
+ }
+

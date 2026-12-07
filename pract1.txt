@@ -1,0 +1,489 @@
+Pract1
+
+1. To implement a Server calculator using RPC concept. (Make use of datagram)
+Code :
+CalculatorUDPServer.java
+package Pract1_UDP;
+import java.net.DatagramPacket; 
+import java.net.DatagramSocket; 
+import java.net.InetAddress; 
+
+public class CalculatorUDPServer {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		  try { 
+	            DatagramSocket serverSocket = new DatagramSocket(5000); 
+	            byte[] receiveBuffer = new byte[1024]; 
+	            System.out.println("UDP Calculator Server is running on port 5000..."); 
+	            while (true) { 
+	                DatagramPacket receivePacket = new DatagramPacket(receiveBuffer, receiveBuffer.length); 
+	                serverSocket.receive(receivePacket); 
+	                String request = new String(receivePacket.getData(), 0, receivePacket.getLength()); 
+	                String response; 
+	                try { 
+	                    String[] parts = request.trim().split("\\s+"); 
+	                    if (parts.length != 3) 
+	                        response = "Inavlid input format. Use: add 4 5"; 
+	                    else { 
+	                        String operation = parts[0].toLowerCase(); 
+	                        double num1 = Double.parseDouble(parts[1]); 
+	                        double num2 = Double.parseDouble(parts[2]); 
+	                        double result; 
+	                        switch (operation) { 
+	                            case "add": 
+	                                result = num1 + num2; 
+	                                break; 
+	                            case "sub": 
+	                                result = num1 - num2; 
+	                                break; 
+	                            case "mul": 
+	                                result = num1 * num2; 
+	                                break; 
+	                            case "div": 
+	                                result = (num2 != 0) ? num1 / num2 : Double.NaN; 
+	                                break; 
+	                            default: 
+	                                result = Double.NaN; 
+	                        } 
+	                        response = "Result: " + result; 
+	                    } 
+	                } catch (Exception e) { 
+	                    // TODO: handle exception 
+	                    response = "Error: " + e.getMessage(); 
+	                } 
+	                byte[] sendBuffer = response.getBytes(); 
+	                InetAddress clientAddress = receivePacket.getAddress(); 
+	                int ClientPort = receivePacket.getPort(); 
+	 
+	                DatagramPacket sendPacket = new 
+	DatagramPacket(sendBuffer,sendBuffer.length,clientAddress,ClientPort); 
+	                serverSocket.send(sendPacket); 
+	                System.out.println("Processed: " + request + "=> " + response); 
+	            } 
+	        } catch (Exception e) { 
+	        } 
+	} 
+
+
+}
+
+
+CalculatorUDPClient.java
+package Pract1_UDP;
+import java.net.DatagramPacket; 
+import java.net.DatagramSocket; 
+import java.net.InetAddress; 
+import java.util.Scanner; 
+
+public class CalculatorUDPClient {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		 try { 
+	            DatagramSocket clientSocket = new DatagramSocket(); 
+	            Scanner scanner = new Scanner(System.in); 
+	            System.out.println("Enter operation (eg., add 4 5): "); 
+	            String input = scanner.nextLine(); 
+	            byte[] sendBuffer = input.getBytes(); 
+	            InetAddress serverAddress = InetAddress.getByName("localhost"); 
+	            DatagramPacket sendPacket = new DatagramPacket( 
+	                    sendBuffer, 
+	                    sendBuffer.length, 
+	                    serverAddress, 
+	                    5000 ); 
+	            clientSocket.send(sendPacket); 
+	            byte[] receiveBuffer = new byte[1024]; 
+	            DatagramPacket recievePacket = new DatagramPacket(receiveBuffer, receiveBuffer.length); 
+	            clientSocket.receive(recievePacket); 
+	            String response = new String( 
+	                    recievePacket.getData(), 
+	                    0, 
+	                    recievePacket.getLength() 
+	            ); 
+	            System.out.println("Server Response : " + response); 
+	            clientSocket.close(); 
+	        } catch (Exception e) { 
+	            // TODO: handle exception 
+	        } 
+
+
+	}
+
+}
+
+
+
+2.To implement a Date Time Server using RPC concept. (Make use of datagram)
+Code :
+DateTimeUDPServer.java
+package dateTimeUDP;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.time.LocalDateTime;
+
+public class DateTimeUDPServer {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		 try { 
+	            DatagramSocket serverSocket = new DatagramSocket(5000); 
+	            byte[] receiveBuffer = new byte[1024]; 
+	            System.out.println("Date Time UDP Server is running on port 5000..."); 
+	            DatagramPacket receivePacket = new DatagramPacket( 
+	                    receiveBuffer, 
+	                    receiveBuffer.length 
+	            ); 
+	            serverSocket.receive(receivePacket); 
+	            String currentDateTime = LocalDateTime.now().toString(); 
+	            byte[] sendBuffer = currentDateTime.getBytes(); 
+	            DatagramPacket sendPacket = new DatagramPacket( 
+	                    sendBuffer, 
+	                    sendBuffer.length, 
+	                    receivePacket.getAddress(), 
+	                    receivePacket.getPort() 
+	            ); 
+	            serverSocket.send(sendPacket); 
+	            serverSocket.close(); 
+		 } 
+		 catch (Exception e) { 
+	            e.printStackTrace(); 
+	        }
+	}
+}
+
+DateTimeUDPClient.java
+package dateTimeUDP;
+
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+
+public class DateTimeUDPClient {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		 try { 
+	            DatagramSocket clientSocket = new DatagramSocket(); 
+	            String request = "Date Time"; 
+	            byte[] sendBuffer = request.getBytes(); 
+	            InetAddress serverAddress = InetAddress.getByName("localhost"); 
+	            DatagramPacket sendPacket = new DatagramPacket( 
+	                    sendBuffer, 
+	                    sendBuffer.length, 
+	                    serverAddress, 
+	                    5000 
+	            ); 
+	            clientSocket.send(sendPacket); 
+	            byte[] receiveBuffer = new byte[1024]; 
+	            DatagramPacket receivePacket = new DatagramPacket( 
+	                    receiveBuffer, 
+	                    receiveBuffer.length 
+	            ); 
+	            clientSocket.receive(receivePacket); 
+	            String response = new String(  receivePacket.getData(),0,receivePacket.getLength() ); 
+	            System.out.println("Current Date and Time: " + response); 
+	            clientSocket.close(); 
+	        } catch (Exception e) { 
+	            e.printStackTrace(); 
+	      }
+
+	}
+
+}
+ 
+
+ 
+
+
+
+
+
+
+
+3. To implement a Server calculator using RPC concept. (Make use of Server Socket)
+Code :
+CalculatorServer.java
+package calculatorRPC;
+import java.io.*; 
+import java.net.*; 
+
+public class CalculatorServer {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		 try { 
+	            ServerSocket server = new ServerSocket(4500); 
+	            System.out.println("Calculator Server Started..."); 
+	            Socket socket = server.accept(); 
+	            System.out.println("Client Connected."); 
+	            BufferedReader br = new BufferedReader( 
+	                    new InputStreamReader(socket.getInputStream())); 
+	            PrintWriter out = new PrintWriter( 
+	                    socket.getOutputStream(), true); 
+	            String request = br.readLine(); 
+	            String[] data = request.split(" "); 
+	            String operation = data[0]; 
+	            double num1 = Double.parseDouble(data[1]); 
+	            double num2 = Double.parseDouble(data[2]); 
+	            double result = 0; 
+	            switch (operation) { 
+	                case "add": 
+	                    result = num1 + num2; 
+	                    break; 
+	 
+	                case "sub": 
+	                	 result = num1 - num2; 
+	                     break; 
+	                 case "mul": 
+	                     result = num1 * num2; 
+	                     break; 
+	                 case "div": 
+	                     result = num1 / num2; 
+	                     break; 
+	                 default: 
+	                     out.println("Invalid Operation"); 
+	                     socket.close(); 
+	                     server.close(); 
+	                     return; 
+	             } 
+	             out.println("Result = " + result); 
+	             socket.close(); 
+	             server.close(); 
+	         } catch (Exception e) { 
+	             e.printStackTrace(); 
+	         } 
+	     } 
+
+}
+
+CalculatorClient.java
+package calculatorRPC;
+import java.io.*; 
+import java.net.*; 
+import java.util.Scanner;
+
+public class CalculatorClient {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		 try { 
+	            Socket socket = new Socket("localhost", 4500); 
+	            BufferedReader br = new BufferedReader( 
+	                    new InputStreamReader(socket.getInputStream())); 
+	            PrintWriter out = new PrintWriter( 
+	                    socket.getOutputStream(), true); 
+	            Scanner sc = new Scanner(System.in); 
+	            System.out.print("Enter Operation (add/sub/mul/div): "); 
+	            String op = sc.next(); 
+	            System.out.print("Enter First Number: "); 
+	            double num1 = sc.nextDouble(); 
+	            System.out.print("Enter Second Number: "); 
+	            double num2 = sc.nextDouble(); 
+	            out.println(op + " " + num1 + " " + num2); 
+	            String response = br.readLine(); 
+	            System.out.println(response); 
+	            socket.close(); 
+	        } 
+		 catch (Exception e) { 
+			 e.printStackTrace();  
+		}
+
+	}
+
+}
+
+
+4. To implement a Date Time Server using RPC concept. (Make use of Server Socket)
+Code:
+MyServer.java
+package dateTimeRPC;
+import java.io.PrintWriter; 
+import java.net.ServerSocket; 
+import java.net.Socket; 
+import java.time.LocalDateTime; 
+import java.time.format.DateTimeFormatter; 
+public class MyServer {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		try { 
+			   ServerSocket ss = new ServerSocket(1234); 
+			   System.out.println("Date Time Server started on port 1234"); 
+			   while(true) 
+			   { 
+			    Socket cs = ss.accept(); 
+			    System.out.println("Client Connected.."); 
+			    PrintWriter out = new PrintWriter(cs.getOutputStream(),true); 
+			    LocalDateTime now = LocalDateTime.now(); 
+			    String dateTime = 
+			now.format(DateTimeFormatter.ofPattern("dd:MM:yyyy HH:mm:ss")); 
+			    out.println("Current Date & Time: "+dateTime); 
+			    out.close(); 
+			    cs.close(); 
+			   }  
+			  } 
+			  catch (Exception e) { 
+				  System.out.println(e); 
+			  }
+	}
+
+}
+
+MyClient.java
+package dateTimeRPC;
+import java.io.BufferedReader; 
+import java.io.InputStreamReader; 
+import java.net.Socket; 
+
+public class MyClient {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		try{ 
+			   Socket socket = new Socket("localhost",1234); 
+			   BufferedReader in = new BufferedReader(new 
+			InputStreamReader(socket.getInputStream())); 
+			   String serverResponse = in.readLine(); 
+			   System.out.println(" "+serverResponse); 
+			   in.close(); 
+			   socket.close(); 
+			  } 
+			  catch (Exception e) { 
+			   // TODO: handle exception 
+			   System.out.println(e); 
+			  } 
+
+	}
+
+}
+
+Output:
+ 
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+5. To implement Equation solver using Datagram. The client should provide an equation to theServer through an interface. The server will solve the expression given by the client. (a-b)2 = a2–2ab + b2; If a = 5 and b = 2 then return value = 52 – 2.5.2 + 22 = 9.
+Code :
+EquationUDPServer.java
+package equationUDP;
+
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+
+public class EquationUDPServer {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		try { 
+            DatagramSocket serverSocket = new DatagramSocket(5000); 
+            byte[] receiveBuffer = new byte[1024]; 
+            System.out.println("Equation Solver UDP Server is running on port 5000..."); 
+            while (true) { 
+                DatagramPacket receivePacket = new DatagramPacket(receiveBuffer, receiveBuffer.length); 
+                serverSocket.receive(receivePacket); 
+                String request = new String(receivePacket.getData(), 0, receivePacket.getLength()); 
+                String[] values = request.split(" "); 
+ 
+                int a = Integer.parseInt(values[0]); 
+                int b = Integer.parseInt(values[1]); 
+                int result = (a * a) - (2 * a * b) + (b * b); 
+                String response = "Result = " + result; 
+                byte[] sendBuffer = response.getBytes(); 
+                DatagramPacket sendPacket = new DatagramPacket( 
+                        sendBuffer, 
+                        sendBuffer.length, 
+                        receivePacket.getAddress(), 
+                        receivePacket.getPort() 
+                        ); 
+                        serverSocket.send(sendPacket); 
+                        System.out.println("Processed : " + request + " => " + response); 
+                    } 
+                } catch (Exception e) { 
+                    e.printStackTrace(); 
+                } 
+
+
+	}
+
+}
+
+EquationUDPClient.java
+package equationUDP;
+import java.net.DatagramPacket; 
+import java.net.DatagramSocket;  
+import java.net.InetAddress; 
+import java.util.Scanner; 
+
+public class EquationUDPClient {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		 try { 
+	            DatagramSocket clientSocket = new DatagramSocket(); 
+	            Scanner sc = new Scanner(System.in); 
+	            System.out.print("Enter value of a: "); 
+	            int a = sc.nextInt(); 
+	            System.out.print("Enter value of b: "); 
+	            int b = sc.nextInt(); 
+	            String input = a + " " + b; 
+	            byte[] sendBuffer = input.getBytes(); 
+	            InetAddress serverAddress = InetAddress.getByName("localhost"); 
+	            DatagramPacket sendPacket = new DatagramPacket( 
+	                    sendBuffer, 
+	                    sendBuffer.length, 
+	                    serverAddress, 
+	                    5000 
+	            ); 
+	            clientSocket.send(sendPacket); 
+	            byte[] receiveBuffer = new byte[1024]; 
+	            DatagramPacket receivePacket = new DatagramPacket( 
+	                    receiveBuffer, 
+	                    receiveBuffer.length 
+	            ); 
+	            clientSocket.receive(receivePacket); 
+	 
+	            String response = new String(receivePacket.getData(),0,  receivePacket.getLength()  ); 
+	            System.out.println(response); 
+	            clientSocket.close(); 
+	        } catch (Exception e) { 
+	            e.printStackTrace(); 
+	        } 
+
+
+	}
+
+}
+
+
+
+
